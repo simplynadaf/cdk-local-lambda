@@ -1,0 +1,35 @@
+{
+  "name": "cdk-local-lambda",
+  "version": "0.1.0",
+  "description": "Run CDK Lambda functions locally with hot reload. No Docker, no SAM, no second config.",
+  "type": "module",
+  "bin": {
+    "cdk-local": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts"
+  },
+  "keywords": ["cdk", "lambda", "local", "serverless", "hot-reload", "aws", "api-gateway"],
+  "author": "Sarvar Nadaf",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simplynadaf/cdk-local-lambda.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "esbuild": "^0.25.0",
+    "chokidar": "^4.0.3",
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "tsx": "^4.19.2"
+  }
+}

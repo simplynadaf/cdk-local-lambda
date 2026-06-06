@@ -1,0 +1,145 @@
+{
+  "Resources": {
+    "RestApiXXXXXX": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "Properties": {
+        "Name": "MyApi"
+      }
+    },
+    "ApiUsersResourceABC123": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Fn::GetAtt": ["RestApiXXXXXX", "RootResourceId"] },
+        "PathPart": "users",
+        "RestApiId": { "Ref": "RestApiXXXXXX" }
+      }
+    },
+    "ApiUsersIdResourceDEF456": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "ApiUsersResourceABC123" },
+        "PathPart": "{id}",
+        "RestApiId": { "Ref": "RestApiXXXXXX" }
+      }
+    },
+    "ListUsersFunctionGHI789": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Handler": "index.handler",
+        "Runtime": "nodejs20.x",
+        "Code": { "S3Bucket": "cdk-assets", "S3Key": "list-users-hash.zip" },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": "users-dev",
+            "STAGE": "dev"
+          }
+        },
+        "_localEntry": "examples/src/handlers/listUsers.ts"
+      }
+    },
+    "GetUserFunctionJKL012": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Handler": "index.handler",
+        "Runtime": "nodejs20.x",
+        "Code": { "S3Bucket": "cdk-assets", "S3Key": "get-user-hash.zip" },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": "users-dev"
+          }
+        },
+        "_localEntry": "examples/src/handlers/getUser.ts"
+      }
+    },
+    "CreateUserFunctionMNO345": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Handler": "index.handler",
+        "Runtime": "nodejs20.x",
+        "Code": { "S3Bucket": "cdk-assets", "S3Key": "create-user-hash.zip" },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": "users-dev"
+          }
+        },
+        "_localEntry": "examples/src/handlers/createUser.ts"
+      }
+    },
+    "ListUsersMethodPQR678": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "HttpMethod": "GET",
+        "ResourceId": { "Ref": "ApiUsersResourceABC123" },
+        "RestApiId": { "Ref": "RestApiXXXXXX" },
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Join": ["", [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["ListUsersFunctionGHI789", "Arn"] },
+              "/invocations"
+            ]]
+          }
+        }
+      }
+    },
+    "GetUserMethodSTU901": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "HttpMethod": "GET",
+        "ResourceId": { "Ref": "ApiUsersIdResourceDEF456" },
+        "RestApiId": { "Ref": "RestApiXXXXXX" },
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Join": ["", [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["GetUserFunctionJKL012", "Arn"] },
+              "/invocations"
+            ]]
+          }
+        }
+      }
+    },
+    "CreateUserMethodVWX234": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "HttpMethod": "POST",
+        "ResourceId": { "Ref": "ApiUsersResourceABC123" },
+        "RestApiId": { "Ref": "RestApiXXXXXX" },
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Join": ["", [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["CreateUserFunctionMNO345", "Arn"] },
+              "/invocations"
+            ]]
+          }
+        }
+      }
+    },
+    "CorsOptionsMethod": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "HttpMethod": "OPTIONS",
+        "ResourceId": { "Ref": "ApiUsersResourceABC123" },
+        "RestApiId": { "Ref": "RestApiXXXXXX" },
+        "AuthorizationType": "NONE",
+        "Integration": { "Type": "MOCK" }
+      }
+    }
+  }
+}
