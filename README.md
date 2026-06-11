@@ -47,7 +47,7 @@ Existing solutions aren't great for CDK:
 | Tool | Issue |
 |------|-------|
 | **SAM CLI** | Requires separate `template.yaml`, Docker cold starts, no hot reload |
-| **LocalStack** | Heavy, expensive ($39/mo), awkward hot reload setup |
+| **LocalStack** | Heavy, Lambda hot reload behind paid tier, awkward setup |
 
 ## 💡 The Insight
 
@@ -72,12 +72,10 @@ npx cdk-local dev --cdk-out cdk.out --stack MyStack --port 3001
 **Output:**
 
 ```
-Found 5 route(s)
+Found 3 route(s)
   GET    /users        → src/handlers/listUsers.ts
   GET    /users/{id}   → src/handlers/getUser.ts
   POST   /users        → src/handlers/createUser.ts
-  PUT    /users/{id}   → src/handlers/updateUser.ts
-  DELETE /users/{id}   → src/handlers/deleteUser.ts
 
 🚀 CDK Local Lambda running on http://localhost:3001
 ```
@@ -189,11 +187,11 @@ Most tools restart everything on change. **This doesn't.**
   Other routes → still cached → respond in <1ms
 ```
 
-**Performance measured on t3.micro:**
+**Performance measured on t3.medium:**
 
 | Request Type | Response Time |
 |---|---|
-| First request (cold bundle) | ~25ms |
+| First request (cold bundle) | ~25-100ms |
 | Cached request | <2ms |
 | After hot reload | ~5ms |
 
